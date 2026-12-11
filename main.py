@@ -15,9 +15,9 @@ Dual mode:
 Strategy for speed (pure standard library):
   * the header is parsed first, so a graph with fewer than n-1 edges
     (or a single vertex) is answered without parsing the edge list;
-  * the whole input is converted to ints in bulk (C-speed loops) and
-    the edges are built as (w, u, v) tuples with zip over strided
-    slices, again in C;
+  * the edge list after the header is converted to ints in bulk
+    (C-speed loops) and the edges are built as (w, u, v) tuples with
+    zip over strided slices, again in C;
   * Kruskal's algorithm with union-find (path halving, union by size),
     stopping the moment the tree has n-1 edges;
   * when edges far outnumber vertices (m > 8n) the edge list is
@@ -46,8 +46,8 @@ def solve_bytes(raw: bytes) -> str:
     if m < need:
         return "-1\n"
 
-    nums = list(map(int, raw.split()))
-    edges = list(zip(nums[4::3], nums[2::3], nums[3::3]))
+    nums = list(map(int, raw[nl + 1:].split())) if nl >= 0 else []
+    edges = list(zip(nums[2::3], nums[0::3], nums[1::3]))
     del nums
 
     parent = list(range(n))
